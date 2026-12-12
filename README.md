@@ -77,6 +77,13 @@ Inspecting the **Suspicious File Transfers** triage table reveals high-severity 
 ### 5. FTP Access Geo-Location
 The **FTP Access Geo Location** map aggregates source IP coordinates globally—highlighting concentrated activity clusters across **North America, Europe, and Asia-Pacific**—to help analysts spot unexpected external connections [1.2.1].
 
+## Recommended SOC Mitigations
+
+• Decommission Plaintext FTP: Migrate file transfers to SFTP or FTPS to prevent credential sniffing (USER / PASS).
+• Disable Anonymous & Root Logins: Block anonymous access and prohibit direct root FTP authentication across all servers.
+• Restrict Sensitive Directory Permissions: Enforce strict ACLs and file integrity monitoring on paths containing credentials (/sensitive/credentials.txt) and deployment scripts (/scripts/deploy.sh).
+• Alert on Destructive & Upload Commands: Trigger real-time Splunk alerts when DELE, STOR, or RNTO commands target production or sensitive directories.
+
 ## 🔍 Splunk SPL Queries Used
 
 Below are representative Splunk SPL queries powering each dashboard visualization:
