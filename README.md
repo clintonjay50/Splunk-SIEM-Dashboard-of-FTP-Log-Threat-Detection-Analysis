@@ -4,8 +4,6 @@ An Interactive Splunk dashboard for security monitoring and log analysis to audi
 
 A **Splunk Enterprise** security monitoring and threat-hunting dashboard built to analyze formatted FTP logs, detect unauthorized file transfers, monitor high-risk FTP commands, flag failed authentication attempts, and map originating IP geolocations [1.2.1].
 
----
-
 ## 📋 Overview
 
 File Transfer Protocol (FTP) traffic often lacks encryption and can be abused for unauthorized data exfiltration, file tampering, credential harvesting, and brute-force attacks. This project ingests structured FTP connection logs into **Splunk** and uses **Search Processing Language (SPL)** queries to power a Dark-Mode security dashboard for Security Operations Center (SOC) triage [1.2.1].
@@ -16,8 +14,6 @@ File Transfer Protocol (FTP) traffic often lacks encryption and can be abused fo
 * **Command Execution Auditing:** Tracks the most frequently executed FTP commands (`DELE`, `MKD`, `STOR`, `RETR`, `RNTO`, etc.) to detect destructive actions or unauthorized uploads [1.2.1].
 * **Suspicious File Transfers Triage Table:** Paginated event table highlighting timestamps (`ts`), usernames (`user`), source IPs (`id.orig_h`), executed commands (`command`), target paths (`arg`), and server response codes (`reply_msg`) [1.2.1].
 * **Geographic Access Mapping:** Uses Splunk's `iplocation` and `geostats` commands to plot originating IP addresses (`id.orig_h`) across a global cluster map [1.2.1].
-
----
 
 ## 📊 Dashboard Analysis & Key Findings
 
@@ -81,8 +77,6 @@ Inspecting the **Suspicious File Transfers** triage table reveals high-severity 
 ### 5. FTP Access Geo-Location
 The **FTP Access Geo Location** map aggregates source IP coordinates globally—highlighting concentrated activity clusters across **North America, Europe, and Asia-Pacific**—to help analysts spot unexpected external connections [1.2.1].
 
----
-
 ## 🔍 Splunk SPL Queries Used
 
 Below are representative Splunk SPL queries powering each dashboard visualization:
@@ -95,3 +89,6 @@ Succesful Transfers index="ftp_json_log" success=true | dedup uid | stats count
 Failed Login: index="ftp_json_log" success=false | dedup uid | stats countindex=ftp_logs
 Suspicious Activities: index=ftp_json_log" classification="suspicious" | stats count| stats count AS "Total Events",
 Top User: index="ftp_json_log" | top user 
+Top Most Used Commands: index="ftp_json_log" | top command
+Suspicious File transfers: index="ftp_json_log" classification="Suspicious" | table ts, user, id.orig_h, command, arg, reply_msg
+FTP File Access Geo-Location: index="ftp_json_log" | iplocation id.orig_h | stats count by Country City lat lon | geostats latfield=lat longfield=lon count
